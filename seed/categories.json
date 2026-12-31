@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Baby Boy Announcement",
+    "slug": "baby-boy-announcement",
+    "description": "Thoughtfully curated announcement hampers celebrating the arrival of a baby boy and twin boys.",
+    "image": "/images/products/baby-boy-luxury-hamper.png",
+    "displayOrder": 1,
+    "isActive": true,
+    "source": "PDF Catalogue (Pages 1–26)"
+  },
+  {
+    "name": "Baby Girl Announcement",
+    "slug": "baby-girl-announcement",
+    "description": "Soft, elegant announcement hampers crafted to celebrate the arrival of a baby girl and twin girls.",
+    "image": "/images/products/baby-girl-luxury-hamper.png",
+    "displayOrder": 2,
+    "isActive": true,
+    "source": "PDF Catalogue (Pages 49–87)"
+  },
+  {
+    "name": "Baby Shower Hampers",
+    "slug": "baby-shower-hampers",
+    "description": "Heartfelt keepsake gift boxes created for baby showers, godh bharai, and joyful new beginnings.",
+    "image": "/images/products/baby-shower-keepsake-hamper.png",
+    "displayOrder": 3,
+    "isActive": true,
+    "source": "PDF Catalogue (Pages 31–47)"
+  },
+  {
+    "name": "Dry Fruit & Nut Hampers",
+    "slug": "dry-fruit-hampers",
+    "description": "Premium mixes of whole almonds, cashews, zesty cranberries, and chocolate-coated almond nutties.",
+    "image": "/images/products/dry-fruits-nutties-hamper.png",
+    "displayOrder": 4,
+    "isActive": true,
+    "source": "PDF Catalogue & Business Profile"
+  },
+  {
+    "name": "Chocolate Boxes",
+    "slug": "chocolate-hampers",
+    "description": "100% eggless and alcohol-free assorted chocolate boxes featuring rich almond and classic crunchy varieties.",
+    "image": "/images/products/assorted-chocolate-box.png",
+    "displayOrder": 5,
+    "isActive": true,
+    "source": "PDF Catalogue & Business Profile"
+  },
+  {
+    "name": "Pralines, Dates & Treats",
+    "slug": "pralines-and-treats",
+    "description": "Gourmet almond pralines, coffee dates, almond rocks, caramel almond roca, and artisan cookies.",
+    "image": "/images/products/almond-pralines-dates-hamper.png",
+    "displayOrder": 6,
+    "isActive": true,
+    "source": "PDF Catalogue"
+  },
+  {
+    "name": "Corporate Gifting",
+    "slug": "corporate-gifting",
+    "description": "Custom-branded executive hampers for employee appreciation, client gifting, and corporate milestones.",
+    "image": "/images/editorial/corporate-gifting.png",
+    "displayOrder": 7,
+    "isActive": true,
+    "source": "Business Profile (Enquiry-Based)"
+  },
+  {
+    "name": "Customised Gift Hampers",
+    "slug": "customised-gift-hampers",
+    "description": "Bespoke packaging, personalised cards, satin ribbons, and curated combinations tailored to your occasion.",
+    "image": "/images/editorial/customised-gifting.png",
+    "displayOrder": 8,
+    "isActive": true,
+    "source": "Business Profile (Enquiry-Based)"
+  }
+]
