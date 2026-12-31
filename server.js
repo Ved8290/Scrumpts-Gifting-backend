@@ -33,7 +33,7 @@ app.use(
 // CORS
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map((o) => o.trim());
+  .map((origin) => origin.trim());
 
 app.use(
   cors({
@@ -65,7 +65,27 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
 app.use(mongoSanitize());
 
-// Connect to MongoDB before processing API requests
+// Welcome route
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to Scrumpts Gifting API!',
+    status: 'Server is running successfully 🚀',
+    endpoints: {
+      health: '/api/health',
+      products: '/api/products',
+      categories: '/api/categories',
+      admin: '/api/admin',
+      enquiries: '/api/enquiries',
+      corporateEnquiries: '/api/corporate-enquiries',
+      banners: '/api/banners',
+      uploads: '/api/upload',
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Database connection middleware
 app.use('/api', async (req, res, next) => {
   try {
     await connectDB();
@@ -80,7 +100,7 @@ app.use('/api', async (req, res, next) => {
   }
 });
 
-// Serve uploads (temporary local storage)
+// Local uploads (not persistent on Vercel)
 app.use('/uploads', express.static(UPLOADS_ROOT));
 
 // Health check
@@ -102,7 +122,7 @@ app.use('/api/corporate-enquiries', corporateEnquiryRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Error handling
+// Error handlers
 app.use(notFound);
 app.use(errorHandler);
 
