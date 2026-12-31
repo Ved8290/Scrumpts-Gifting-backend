@@ -1,3 +1,4 @@
+
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
@@ -5,7 +6,6 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
-import morgan from 'morgan';
 
 import connectDB from './config/db.js';
 import { UPLOADS_ROOT } from './middleware/upload.js';
@@ -22,7 +22,6 @@ import uploadRoutes from './routes/uploadRoutes.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 // Security headers
 app.use(
@@ -42,13 +41,14 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
+
       return callback(new Error(`Origin ${origin} not permitted by CORS`));
     },
     credentials: true,
   })
 );
 
-// Global rate limit
+// Rate limiting
 app.use(
   '/api',
   rateLimit({
@@ -59,35 +59,28 @@ app.use(
   })
 );
 
-app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Welcome to Scrumpts Gifting API!',
-    status: 'Server is running successfully 🚀',
-    endpoints: {
-      health: '/api/health',
-      products: '/api/products',
-      categories: '/api/categories',
-      admin: '/api/admin',
-      enquiries: '/api/enquiries',
-      corporateEnquiries: '/api/corporate-enquiries',
-      banners: '/api/banners',
-      uploads: '/api/upload'
-    },
-    timestamp: new Date().toISOString()
-  });
-});
-
-// Body parsing, cookies, sanitisation, logging
+// Body parsing and middleware
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
 app.use(mongoSanitize());
-if (process.env.NODE_ENV !== 'production') {
-  app.use(morgan('dev'));
-}
 
-// Serve uploaded product images from local disk
+// Connect to MongoDB before processing API requests
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('MongoDB connection error:', error.message);
+
+    res.status(503).json({
+      success: false,
+      message: 'Database connection failed',
+    });
+  }
+});
+
+// Serve uploads (temporary local storage)
 app.use('/uploads', express.static(UPLOADS_ROOT));
 
 // Health check
@@ -96,12 +89,11 @@ app.get('/api/health', (req, res) => {
     success: true,
     service: 'Scrumpts Gifting API',
     status: 'ok',
-    storageMode: 'local-disk',
     timestamp: new Date().toISOString(),
   });
 });
 
-// Mount routes
+// API routes
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/admin', adminRoutes);
@@ -110,20 +102,8 @@ app.use('/api/corporate-enquiries', corporateEnquiryRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Error handlers
+// Error handling
 app.use(notFound);
 app.use(errorHandler);
-
-const startServer = async () => {
-  await connectDB();
-  app.listen(PORT, () => {
-    console.log(`Scrumpts Gifting API listening on http://localhost:${PORT}`);
-  });
-};
-
-startServer().catch((err) => {
-  console.error('Failed to start Scrumpts Gifting server:', err.message);
-  process.exit(1);
-});
 
 export default app;
