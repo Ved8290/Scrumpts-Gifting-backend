@@ -23,32 +23,69 @@ dotenv.config();
 
 const app = express();
 
-// Security headers
+// ==========================================
+// SECURITY HEADERS
+// ==========================================
+
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin',
+    },
   })
 );
 
-// CORS
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
+
+const allowedOrigins = (
+  process.env.CLIENT_URL ||
+  'http://localhost:5173,https://scrumpts-gifting.vercel.app'
+)
   .split(',')
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim().replace(/\/$/, ''));
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests without an Origin header
+      if (!origin) {
         return callback(null, true);
       }
 
-      return callback(new Error(`Origin ${origin} not permitted by CORS`));
+      const normalizedOrigin = origin.replace(/\/$/, '');
+
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      console.error('CORS blocked origin:', origin);
+
+      return callback(
+        new Error(`Origin ${origin} not permitted by CORS`)
+      );
     },
     credentials: true,
+    methods: [
+      'GET',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+    ],
   })
 );
 
-// Rate limiting
+// ==========================================
+// RATE LIMITING
+// ==========================================
+
 app.use(
   '/api',
   rateLimit({
@@ -56,21 +93,35 @@ app.use(
     max: 300,
     standardHeaders: true,
     legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Too many requests. Please try again later.',
+    },
   })
 );
 
-// Body parsing and middleware
+// ==========================================
+// BODY PARSING
+// ==========================================
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
-app.use(mongoSanitize());
 
-// Welcome route
+// MongoDB sanitization
+app.use((req, res, next) => {
+  mongoSanitize()(req, res, next);
+});
+
+// ==========================================
+// WELCOME ROUTE
+// ==========================================
+
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Welcome to Scrumpts Gifting API!',
-    status: 'Server is running successfully 🚀',
+    status: 'Server is running successfully',
     endpoints: {
       health: '/api/health',
       products: '/api/products',
@@ -85,35 +136,55 @@ app.get('/', (req, res) => {
   });
 });
 
-// Database connection middleware
+// ==========================================
+// DATABASE CONNECTION MIDDLEWARE
+// ==========================================
+
 app.use('/api', async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (error) {
-    console.error('MongoDB connection error:', error.message);
+    console.error('MongoDB connection failed:', error);
 
-    res.status(503).json({
+    return res.status(503).json({
       success: false,
       message: 'Database connection failed',
+      ...(process.env.NODE_ENV === 'development' && {
+        error: error.message,
+      }),
     });
   }
 });
 
-// Local uploads (not persistent on Vercel)
+// ==========================================
+// STATIC UPLOADS
+// ==========================================
+
+// Note: Vercel serverless filesystem is not persistent.
+// Use Cloudinary or another persistent storage service
+// for production uploads.
+
 app.use('/uploads', express.static(UPLOADS_ROOT));
 
-// Health check
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     service: 'Scrumpts Gifting API',
     status: 'ok',
+    database: 'connected',
     timestamp: new Date().toISOString(),
   });
 });
 
-// API routes
+// ==========================================
+// API ROUTES
+// ==========================================
+
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/admin', adminRoutes);
@@ -122,8 +193,20 @@ app.use('/api/corporate-enquiries', corporateEnquiryRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Error handlers
+// ==========================================
+// NOT FOUND HANDLER
+// ==========================================
+
 app.use(notFound);
+
+// ==========================================
+// GLOBAL ERROR HANDLER
+// ==========================================
+
 app.use(errorHandler);
+
+// ==========================================
+// EXPORT APP FOR VERCEL
+// ==========================================
 
 export default app;
