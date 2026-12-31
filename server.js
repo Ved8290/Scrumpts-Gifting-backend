@@ -59,6 +59,25 @@ app.use(
   })
 );
 
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to Scrumpts Gifting API!',
+    status: 'Server is running successfully 🚀',
+    endpoints: {
+      health: '/api/health',
+      products: '/api/products',
+      categories: '/api/categories',
+      admin: '/api/admin',
+      enquiries: '/api/enquiries',
+      corporateEnquiries: '/api/corporate-enquiries',
+      banners: '/api/banners',
+      uploads: '/api/upload'
+    },
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Body parsing, cookies, sanitisation, logging
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
